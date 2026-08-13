@@ -6,7 +6,7 @@
 
 ## 🚀 Особенности форка
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;✅ Поддержка Proton 9.0 и 10.0 (AppID 2738800 и 3658110)
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;✅ Поддержка Proton 9.0, 10.0, 11.0 (AppID 2738800, 3658110, 4628710)
 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;✅ Исправлена ошибка app_update 0 — больше не нужно использовать --skip-update-proton
   
@@ -70,7 +70,7 @@
 
 ## 🚀 Fork Features
 
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;✅ Support for Proton 9.0 and 10.0 (AppIDs 2738800 and 3658110)
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;✅ Support for Proton 9.0, 10.0, 11.0 (AppIDs 2738800, 3658110, 4628710)
 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;✅ Fixed the app\_update 0 error — no longer need to use --skip-update-proton
 
