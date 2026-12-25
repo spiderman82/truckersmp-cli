@@ -24,6 +24,7 @@ from gettext import ngettext
 
 from .variables import Args, Dir, File, URL
 
+# pylint: disable=invalid-name
 VDF_IS_AVAILABLE = False
 try:
     import vdf
@@ -255,11 +256,15 @@ def download_files(host, files_to_download, progress_count=None):
 
 def find_discord_ipc_sockets():
     """
-    Find Discord IPC sockets.
+    Find Discord IPC sockets when using wine-discord-ipc-bridge.
 
     This function returns a list of Discord IPC socket paths.
-    When no sockets found, an empty list ([]) is returned.
+    When not using wine-discord-ipc-bridge or no sockets found,
+    an empty list ([]) is returned.
     """
+    if Args.without_wine_discord_ipc_bridge:
+        return []
+
     # Discord creates sockets in $XDG_RUNTIME_DIR
     # "/tmp/" is used as fallback directory
 
@@ -271,24 +276,14 @@ def find_discord_ipc_sockets():
 
     # Combine globs to avoid the use of "**":
     # Using the “**” pattern in large directory trees may consume a huge amount of time.
+    xdg_runtime_dir = os.getenv("XDG_RUNTIME_DIR", "/tmp")
     results = glob.glob(
-        os.path.join(
-            os.getenv("XDG_RUNTIME_DIR", "/tmp"),
-            "discord-ipc-*"))
+        os.path.join(xdg_runtime_dir, "discord-ipc-*"))
     results += glob.glob(
-        os.path.join(
-            os.getenv("XDG_RUNTIME_DIR", "/tmp"),
-            "app",
-            "com.discordapp.Discord",
-            "discord-ipc-*"))
+        os.path.join(xdg_runtime_dir, "app", "com.discordapp.Discord", "discord-ipc-*"))
     results += glob.glob(
-        os.path.join(
-            os.getenv("XDG_RUNTIME_DIR", "/tmp"),
-            "snap.discord",
-            "discord-ipc-*"))
+        os.path.join(xdg_runtime_dir, "snap.discord", "discord-ipc-*"))
     return results
-    return glob.glob(
-        os.path.join(os.getenv("XDG_RUNTIME_DIR", "/tmp"), "discord-ipc-*"))
 
 
 def get_current_steam_user():
@@ -362,7 +357,6 @@ def get_proton_version(protondir):
       "xxxxxxxxxx proton-tkg-6.8.r15.gf308782d" -> (6, 8)
       "xxxxxxxxxx experimental-7.0-20221115" -> (7, 0)
       "xxxxxxxxxx experimental-bleeding-edge-7.0-29091-20221115-..." -> (7, 0)
-      "xxxxxxxxxx proton-tkg-6.8.r15.gf308782d" -> (6, 8)
 
     protondir: Proton top directory that has "version" file
     """
@@ -514,7 +508,6 @@ def is_d3dcompiler_setup_skippable():
 
     # if Proton is used, get prefix version from the prefix directory
     ver_pfx = {"major": 1, "minor": -1}
-    ver_pfx = dict(major=0, minor=0)
     try:
         with open(
                 os.path.join(Args.prefixdir, "version"),
@@ -525,14 +518,12 @@ def is_d3dcompiler_setup_skippable():
     except (OSError, ValueError):
         pass
     if ver_pfx["major"] < 0 or ver_pfx["minor"] < 0:
-        if ver_pfx["major"] == 0 or ver_pfx["minor"] == 0:
-            # failed to get prefix version, unable to compare
-            logging.debug("Failed to get Proton prefix version from version file")
-            return False
+        # failed to get prefix version, unable to compare
+        logging.debug("Failed to get Proton prefix version from version file")
+        return False
 
     # get CURRENT_PREFIX_VERSION from "proton" script
     ver_proton = {"major": -1, "minor": -1}
-    ver_proton = dict(major=0, minor=0)
     try:
         with open(os.path.join(Args.protondir, "proton"), encoding="utf-8") as f_proton:
             for line in f_proton:
@@ -543,10 +534,9 @@ def is_d3dcompiler_setup_skippable():
     except (OSError, ValueError):
         pass
     if ver_proton["major"] < 0 or ver_proton["minor"] < 0:
-        if ver_proton["major"] == 0 or ver_proton["minor"] == 0:
-            # failed to get CURRENT_PREFIX_VERSION, unable to compare
-            logging.debug("Failed to get CURRENT_PREFIX_VERSION from proton script")
-            return False
+        # failed to get CURRENT_PREFIX_VERSION, unable to compare
+        logging.debug("Failed to get CURRENT_PREFIX_VERSION from proton script")
+        return False
 
     logging.debug(
         "Proton:(%d, %d), Prefix:(%d, %d)",
@@ -625,15 +615,6 @@ def log_info_formatted_envars_and_args(runner, env_print, env, args):
         args_print.append(arg)
     if len(opts_print) > 0:
         args_print.append("  " + " ".join(opts_print))
-    # don't add newline after the first "-rdevice"
-    args_print = args.copy()
-    for i, arg in enumerate(args_print):
-        if arg == "-rdevice":
-            try:
-                args_print[i:i + 2] = (f"{arg} {args_print[i + 1]}", )
-            except IndexError:
-                pass
-            break
     cmd_str += "\n    ".join(args_print)
     logging.info("Running %s:\n  %s%s", runner, env_str, cmd_str)
 
@@ -681,7 +662,6 @@ def perform_self_update():
     try:
         with tarfile.open(fileobj=io.BytesIO(asset_archive), mode="r:xz") as f_in:
             check_and_unpack_tar(f_in, path=topdir)
-            f_in.extractall(topdir)
     except (OSError, tarfile.TarError) as ex:
         sys.exit(f"Failed to unpack release asset file: {ex}")
 
@@ -841,6 +821,33 @@ def wait_for_loginvdf_update(
     return steamdir
 
 
+def find_most_recent_steamdir(loginvdf_paths):
+    """
+    Find Steam directory with most recently updated loginusers.vdf.
+
+    Returns Steam directory path or None if no valid path is found.
+
+    loginvdf_paths: loginusers.vdf paths
+    """
+    timestamps = get_mtime(loginvdf_paths)
+    if not timestamps:
+        return None
+
+    max_timestamp = max(timestamps)
+    if max_timestamp == 0:
+        logging.warning(
+            "Could not find steam installation in one of these directories:\n%s",
+            "\n".join(loginvdf_paths)
+        )
+        return None
+
+    for i, path in enumerate(loginvdf_paths):
+        if timestamps[i] == max_timestamp:
+            return os.path.dirname(os.path.dirname(path))
+
+    return None
+
+
 def wait_for_steam(use_proton, loginvdf_paths, wine=None, env=None):
     """
     Wait for Steam to be running.
@@ -870,9 +877,9 @@ def wait_for_steam(use_proton, loginvdf_paths, wine=None, env=None):
     else:
         # check all known vdf paths
         loginvdfs_checked += loginvdf_paths
-    loginvdfs_timestamps = get_mtime(loginvdfs_checked)
     if not check_steam_process(use_proton=use_proton, wine=wine, env=env):
-        logging.debug("Starting Steam...")
+        loginvdfs_timestamps = get_mtime(loginvdfs_checked)
+        logging.info("Starting Steam...")
         if use_proton:
             subproc.Popen(
                 ("nohup", "steam"), stdout=subproc.DEVNULL, stderr=subproc.STDOUT)
@@ -881,27 +888,40 @@ def wait_for_steam(use_proton, loginvdf_paths, wine=None, env=None):
                 ("nohup",
                  wine, os.path.join(Args.wine_steam_dir, "steam.exe"), "-no-cef-sandbox"),
                 env=env, stdout=subproc.DEVNULL, stderr=subproc.STDOUT)
-        # use Assignment Expressions when we require Python 3.8 or newer
-        # if (guessed_steamdir := wait_for_loginvdf_update(...)) is not None:
-        guessed_steamdir = wait_for_loginvdf_update(
+        steamdir = wait_for_loginvdf_update(
             use_proton, loginvdfs_checked, loginvdfs_timestamps)
-        if guessed_steamdir is not None:
-            steamdir = guessed_steamdir
     else:
         # Steam is running
         logging.debug("Steam is running")
         if use_proton:
             if Args.native_steam_dir == "auto":
-                # detect most recently updated "loginusers.vdf" file
-                max_mtime = max(loginvdfs_timestamps)
-                for i, path in enumerate(loginvdfs_checked):
-                    if loginvdfs_timestamps[i] == max_mtime:
-                        steamdir = os.path.dirname(os.path.dirname(path))
-                        break
+                steamdir = find_most_recent_steamdir(loginvdfs_checked)
             else:
                 steamdir = Args.native_steam_dir
 
     return steamdir
+
+
+def get_steamdir():
+    """
+    Get the Steam installation directory.
+
+    Returns the appropriate Steam directory based on configuration:
+    - Flatpak Steam directory if using Flatpak
+    - Specified directory if explicitly set
+    - Directory with most recent loginusers.vdf
+    - Wine Steam directory if using Wine
+    """
+    if Args.proton:
+        if Args.flatpak_steam:
+            return Dir.flatpak_steamdir
+
+        if Args.native_steam_dir != "auto":
+            return Args.native_steam_dir
+
+        # find directory with most recently updated "loginusers.vdf" file
+        return find_most_recent_steamdir(File.loginusers_paths)
+    return Args.wine_steam_dir
 
 
 def write_downloaded_file(outfile, res, md5hash, name_getting):
