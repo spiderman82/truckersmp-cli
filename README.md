@@ -1,4 +1,4 @@
-# **<p align="center">Актуальный форк оригинального truckersmp-cli с поддержкой современных версий Proton и удобным графическим интерфейсом (YAD).</p>**
+# **<p align="center">Актуальный форк оригинального truckersmp-cli с поддержкой современных версий Proton и удобным графическим интерфейсом.</p>**
 
 [![Latest Release](https://img.shields.io/github/v/release/spiderman82/truckersmp-cli?label=Latest%20Release)](https://github.com/spiderman82/truckersmp-cli/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
@@ -94,7 +94,7 @@ cmake --build build -j$(nproc)
 #### For English
 
 
-# **<p align="center">A current fork of the original truckersmp-cli with support for modern Proton versions and a user-friendly graphical interface (YAD).**</p>
+# **<p align="center">A current fork of the original truckersmp-cli with support for modern Proton versions and a user-friendly graphical interface.**</p>
 
 ## 🚀 Fork Features
 
