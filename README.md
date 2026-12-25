@@ -57,6 +57,34 @@
 ## ⚠️ Известные особенности
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;При первом запуске может потребоваться удалить pfx.lock в папке префикса. Для обновления через GUI требуется *konsole* или *xterm*. *SteamCMD* может запросить пароль при первом обновлении — введи его в открывшемся окне терминала
 
+## 🖥️ Нативный графический интерфейс (Qt6 GUI)
+В папке `qt-gui/` доступны исходники полноценного нативного лаунчера на **C++ / Qt6 Widgets** (в дополнение к классическому скрипту на YAD).
+
+### Возможности Qt6-версии:
+✅ Встроенный ввод пароля Steam и кодов Steam Guard прямо в окне логов (не требует `konsole` или `xterm`)  
+✅ Автоматическое сканирование всех установленных версий Proton и чтение их метаданных  
+✅ Единый файл конфигурации (`~/.config/truckersmp-launcher/settings.conf`), совместимый с YAD-версией  
+✅ Очистка ANSI-артефактов терминала в логах в реальном времени  
+✅ Автоматический бэкап и восстановление `libraryfolders.vdf`  
+
+### Сборка и запуск из исходников (Arch / CachyOS):
+
+1. Установи зависимости для сборки:
+```bash
+sudo pacman -S --needed base-devel cmake ninja qt6-base
+```
+
+2. Собери и запусти приложение:
+```bash
+cd qt-gui
+cmake -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j$(nproc)
+./build/truckersmp-qt
+```
+*(Также проект можно открыть и собрать напрямую в **Qt Creator** через файл `qt-gui/CMakeLists.txt`.)*
+
+---
+
 ## 📄 Лицензия
 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Оригинальный проект: [truckersmp-cli/truckersmp-cli](https://github.com/truckersmp-cli/truckersmp-cli)
@@ -122,6 +150,33 @@
 ## ⚠️ Known Issues
 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;On first launch, you may need to delete pfx.lock in the prefix folder. Updating via the GUI requires *console* or *xterm*. *SteamCMD* may ask for a password during the first update—enter it in the terminal window that opens.
+
+## 🖥️ Native Graphical Interface (Qt6 GUI)
+
+The `qt-gui/` directory contains the source code for a native **C++ / Qt6 Widgets** launcher (as a modern alternative to the YAD script).
+
+### Qt6 GUI Features:
+✅ Built-in input field for Steam password and Steam Guard codes directly in the log window (no external `konsole` or `xterm` required)  
+✅ Automatic detection of all installed Proton versions and metadata parsing  
+✅ Shared configuration file (`~/.config/truckersmp-launcher/settings.conf`) compatible with the YAD launcher  
+✅ Real-time log viewer with ANSI escape-code filtering  
+✅ Automatic backup and restore of `libraryfolders.vdf`  
+
+### Build & Run from Source (Arch / CachyOS):
+
+1. Install build dependencies:
+```bash
+sudo pacman -S --needed base-devel cmake ninja qt6-base
+```
+
+2. Build and launch:
+```bash
+cd qt-gui
+cmake -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j$(nproc)
+./build/truckersmp-qt
+```
+*(You can also open and build `qt-gui/CMakeLists.txt` directly in **Qt Creator**.)*
 
 ## 📄 License
 
