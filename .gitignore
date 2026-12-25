@@ -1,1 +1,6 @@
 __pycache__/
+
+# Qt GUI
+truckersmp-qt
+build/
+CMakeLists.txt.user*
