@@ -143,7 +143,7 @@ cmake --build build -j$(nproc)
 | Proton 8.0 | 2348590 |
 | Proton 9.0 | 2738800 |
 | Proton 10.0 | 3658110 |
-| Proton 10.0 | 4628710 |
+| Proton 11.0 | 4628710 |
 
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Like the original script, custom Proton builds are supported.
 
