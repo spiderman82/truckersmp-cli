@@ -1,0 +1,7 @@
+
+<RCC>
+    <qresource prefix="/">
+        <file alias="logo.png">../truckersmp_cli/themes/default/logo.png</file>
+        <file alias="logo1.png">../truckersmp_cli/themes/default/logo1.png</file>
+    </qresource>
+</RCC>

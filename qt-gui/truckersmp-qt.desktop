@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=TruckersMP Launcher
+GenericName=ETS2 Multiplayer Launcher
+Comment=Launch and update Euro Truck Simulator 2 Multiplayer (TruckersMP)
+Exec=truckersmp-qt
+Icon=truckersmp-qt
+Terminal=false
+Categories=Game;Simulation;
+Keywords=ETS2;TruckersMP;Euro Truck Simulator 2;Multiplayer;Steam;Proton;
+StartupWMClass=truckersmp-qt

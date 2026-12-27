@@ -1,5 +1,4 @@
 #include "mainwindow.h"
-
 #include <QApplication>
 #include <QCheckBox>
 #include <QComboBox>
@@ -51,7 +50,7 @@ MainWindow::~MainWindow() {
 
 void MainWindow::setupUi() {
     setWindowTitle("TruckersMP Launcher");
-    resize(740, 620);
+    resize(800, 620);
 
     auto *central = new QWidget(this);
     auto *mainLayout = new QVBoxLayout(central);
@@ -60,12 +59,17 @@ void MainWindow::setupUi() {
     // --- Шапка с логотипом ETS2 ---
     auto *headerLayout = new QHBoxLayout();
     m_logoLabel = new QLabel(central);
-    const QString repoRoot = findRepoRoot();
-    const QString logoPath = repoRoot + "/truckersmp_cli/themes/default/logo.png";
-    if (!repoRoot.isEmpty() && QFile::exists(logoPath)) {
-        QPixmap pix(logoPath);
-        m_logoLabel->setPixmap(pix.scaledToHeight(48, Qt::SmoothTransformation));
+
+    const QPixmap headerLogo(":/logo.png");
+    if (!headerLogo.isNull()) {
+        m_logoLabel->setPixmap(headerLogo.scaledToHeight(48, Qt::SmoothTransformation));
     }
+
+    const QIcon windowIcon(":/logo1.png");
+    if (!windowIcon.isNull()) {
+        setWindowIcon(windowIcon);
+    }
+
     auto *titleLabel = new QLabel("Управление мультиплеером Euro Truck Simulator 2", central);
     titleLabel->setStyleSheet("font-size: 11pt; font-weight: bold;");
 
@@ -74,6 +78,7 @@ void MainWindow::setupUi() {
     headerLayout->addWidget(titleLabel);
     headerLayout->addStretch();
     mainLayout->addLayout(headerLayout);
+
 
     // --- Форма настроек ---
     auto *formGroup = new QGroupBox("Параметры", central);
